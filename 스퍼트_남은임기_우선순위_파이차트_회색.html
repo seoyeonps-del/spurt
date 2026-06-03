@@ -1,0 +1,107 @@
+<div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2rem; padding: 2rem 0;">
+  <div style="background: #0F6E56; color: white; width: 100%; padding: 1.5rem; text-align: center; border-radius: 8px; margin-bottom: 1rem;">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 500;">제58대 총학생회 스퍼트</h2>
+    <p style="margin: 0.5rem 0 0; font-size: 16px; font-weight: 400;">남은 임기 우선순위</p>
+  </div>
+
+  <div style="position: relative; width: 100%; max-width: 400px; height: 360px;">
+    <canvas id="pieChart" role="img" aria-label="스퍼트 남은 임기 우선순위"></canvas>
+  </div>
+  
+  <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; font-size: 14px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 14px; height: 14px; border-radius: 2px; background: #0F6E56;"></div>
+      <span>대외이미지</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 14px; height: 14px; border-radius: 2px; background: #1D9E75;"></div>
+      <span>등록금/재정</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 14px; height: 14px; border-radius: 2px; background: #5DCAA5;"></div>
+      <span>수업권</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 14px; height: 14px; border-radius: 2px; background: #888780;"></div>
+      <span>기타</span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const ctx = document.getElementById('pieChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['대외이미지', '등록금/재정', '수업권', '기타'],
+      datasets: [{
+        data: [31.4, 29.1, 10.5, 28.9],
+        backgroundColor: ['#0F6E56', '#1D9E75', '#5DCAA5', '#888780'],
+        borderColor: '#f5f5f5',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(0,0,0,0.8)',
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              return context.label + ' ' + context.parsed + '%';
+            }
+          }
+        },
+        datalabels: { display: false }
+      },
+      cutout: '45%'
+    },
+    plugins: [{
+      id: 'textOnDoughnut',
+      afterDatasetsDraw(chart) {
+        const { data, ctx, chartArea } = chart;
+        ctx.save();
+        
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+        const radius = (chartArea.right - chartArea.left) / 2;
+        
+        const fontSize = 14;
+        
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        const labels = ['31.4%', '29.1%', '10.5%', '28.9%'];
+        const names = ['대외이미지', '등록금/재정', '수업권', '기타'];
+        
+        const angles = [
+          (Math.PI * 2 * 31.4 / 100) / 2 - Math.PI / 2,
+          (Math.PI * 2 * 31.4 / 100) + (Math.PI * 2 * 29.1 / 100) / 2 - Math.PI / 2,
+          (Math.PI * 2 * 31.4 / 100) + (Math.PI * 2 * 29.1 / 100) + (Math.PI * 2 * 10.5 / 100) / 2 - Math.PI / 2,
+          (Math.PI * 2 * (31.4 + 29.1 + 10.5) / 100) + (Math.PI * 2 * 28.9 / 100) / 2 - Math.PI / 2
+        ];
+        
+        const colors = ['#fff', '#fff', '#fff', '#333'];
+        const labelRadius = radius * 0.7;
+        
+        angles.forEach((angle, i) => {
+          const x = centerX + labelRadius * Math.cos(angle);
+          const y = centerY + labelRadius * Math.sin(angle);
+          
+          ctx.fillStyle = colors[i];
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillText(names[i], x, y - 8);
+          ctx.font = `normal ${fontSize + 2}px sans-serif`;
+          ctx.fillText(labels[i], x, y + 10);
+        });
+        
+        ctx.restore();
+      }
+    }]
+  });
+</script>
